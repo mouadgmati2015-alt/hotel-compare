@@ -471,7 +471,7 @@ if moteur_source.exists():
 else:
     print("ATTENTION : recherche-nomad.js est introuvable à côté du script.")
 
-    page_badge = BASE_DIR / "stop-the-war.html"
+page_badge = BASE_DIR / "stop-the-war.html"
 if page_badge.exists():
     shutil.copy(page_badge, OUTPUT_DIR / "stop-the-war.html")
 
