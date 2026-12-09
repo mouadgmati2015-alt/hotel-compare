@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Badge STOP THE WAR</title>
+<meta name="claude:search" content="Petit outil pour ajouter un cadre bleu « STOP THE WAR » autour de sa photo de profil. On choisit une photo, on la cadre, puis on enregistre l’image ronde. Générateur de badge ou de cadre de profil pour la paix.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--fg:#14213d;--mut:#5b6478;--card:#f3f5fa;--acc:#0B3D91;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--fg:#eef1f8;--mut:#9aa4bb;--card:#1a2133}}
+:root[data-theme="dark"]{--bg:#0f1420;--fg:#eef1f8;--mut:#9aa4bb;--card:#1a2133}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Arial,Helvetica,sans-serif;text-align:center;padding:24px 16px}
+main{max-width:460px;margin:0 auto}
+h1{font-size:24px;margin:0 0 6px}p{color:var(--mut);margin:0 0 18px;line-height:1.4}
+canvas,img{width:100%;max-width:400px;aspect-ratio:1;border-radius:50%;background:var(--card)}
+.btn{display:inline-block;background:var(--acc);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;cursor:pointer;margin:6px 0 18px}
+input[type=file]{display:none}input[type=range]{width:80%;max-width:300px}
+#res{display:none}#res img{border-radius:0;background:none}
+small{display:block;color:var(--mut);margin-top:8px}
+</style></head><body><main>
+<h1>STOP THE WAR</h1>
+<p>Ajoute le cadre de la paix à ta photo de profil.</p>
+<label class="btn">Choisir ma photo<input id="f" type="file" accept="image/*"></label><br>
+<canvas id="c" width="1024" height="1024"></canvas>
+<div id="ctl" style="display:none"><p style="margin:14px 0 4px">Zoom</p><input id="z" type="range" min="1" max="3" step="0.01" value="1">
+<p style="margin:10px 0 4px">Déplacer : horizontal / vertical</p><input id="x" type="range" min="-1" max="1" step="0.01" value="0"><br><input id="y" type="range" min="-1" max="1" step="0.01" value="0"><br>
+<span class="btn" id="go">Créer mon badge</span></div>
+<div id="res"><img id="out" alt="Mon badge"><small>Appuie longuement sur l’image (ou clic droit) pour l’enregistrer, puis mets-la en photo de profil.</small></div>
+</main>
+<script>
+var RING="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"> <defs>  <path id="top" d="M 142,512 A 370,370 0 0 1 882,512"/>  <path id="bottom" d="M 82,512 A 430,430 0 0 0 942,512"/> </defs> <path fill="#0B3D91" fill-rule="evenodd" d="M512,12 A500,500 0 1 1 511.9,12 Z M512,182 A330,330 0 1 0 512.1,182 Z"/> <circle cx="512" cy="512" r="330" fill="none" stroke="#FFFFFF" stroke-width="8"/> <text font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="78" fill="#FFFFFF" text-anchor="middle" letter-spacing="6">  <textPath href="#top" startOffset="50%">STOP THE WAR</textPath> </text> <text font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="46" fill="#FFFFFF" text-anchor="middle" letter-spacing="5">  <textPath href="#bottom" startOffset="50%">PAIX · PEACE · SALAM · MIR</textPath> </text></svg>`);
+var c=document.getElementById('c'),g=c.getContext('2d'),ring=new Image(),photo=null;
+ring.src=RING;
+function draw(){
+ g.clearRect(0,0,1024,1024);
+ g.fillStyle='#cfd6e6';g.beginPath();g.arc(512,512,500,0,7);g.fill();
+ if(photo){
+  var z=+document.getElementById('z').value,s=Math.min(photo.width,photo.height),w=1024*z*photo.width/s,h=1024*z*photo.height/s;
+  var ox=+document.getElementById('x').value*(w-1024)/2,oy=+document.getElementById('y').value*(h-1024)/2;
+  g.save();g.beginPath();g.arc(512,512,500,0,7);g.clip();
+  g.drawImage(photo,(1024-w)/2-ox,(1024-h)/2-oy,w,h);g.restore();
+ }
+ g.drawImage(ring,0,0,1024,1024);
+}
+ring.onload=draw;
+document.getElementById('f').onchange=function(e){
+ var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){photo=i;document.getElementById('ctl').style.display='block';document.getElementById('res').style.display='none';draw()};i.src=r.result};
+ if(e.target.files[0])r.readAsDataURL(e.target.files[0]);
+};
+['z','x','y'].forEach(function(id){document.getElementById(id).oninput=draw});
+document.getElementById('go').onclick=function(){
+ document.getElementById('out').src=c.toDataURL('image/png');
+ document.getElementById('res').style.display='block';
+};
+</script></body></html>
